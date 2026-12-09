@@ -2,8 +2,17 @@ name: Capturar pauta de audiências
 
 on:
   schedule:
-    - cron: '17 11,13 * * 1-5'
+    # A cada 30 minutos, das 07:07 às 14:37 de Manaus (UTC-4), de segunda a sexta.
+    # O GitHub costuma atrasar execuções agendadas (às vezes por horas); com várias
+    # por dia, ao menos algumas caem dentro da janela. Minutos 7 e 37 evitam os
+    # horários cheios, quando a fila do GitHub é mais carregada.
+    - cron: '7,37 11-18 * * 1-5'
   workflow_dispatch: {}
+
+# Nunca roda duas capturas ao mesmo tempo (evita conflito ao publicar a imagem).
+concurrency:
+  group: capturar-pauta
+  cancel-in-progress: false
 
 jobs:
   capturar:
